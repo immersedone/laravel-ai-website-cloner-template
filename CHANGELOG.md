@@ -8,7 +8,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
-- Raised the project Node.js baseline to 24 across local development, CI, Docker, and contributor-facing documentation
+- Switched the base scaffold from Next.js 16 + React 19 + shadcn/ui to **Laravel 13 + Inertia 2 + Vue 3.5 + TypeScript + Tailwind CSS v4**
+- `/clone-website` skill rewritten end-to-end: agents now produce Vue Single-File Components under `resources/js/Components/`, Inertia pages under `resources/js/Pages/`, and design tokens via Tailwind v4 `@theme { ... }` blocks in `resources/css/app.css`
+- Build pipeline moved from `next build` to Vite 6 (`vite build` + `vue-tsc --noEmit`)
+- Project structure flattened into Laravel conventions: `app/`, `bootstrap/`, `routes/`, `resources/`, `public/`, `storage/`
+- Raised the project Node.js baseline to 24 across local development, CI, and contributor-facing documentation
+
+### Added
+- `composer.json` with Laravel 13 + `inertiajs/inertia-laravel` + Tinker, plus dev tooling (Pint, PHPUnit, Mockery, Collision)
+- `composer dev` script that runs `php artisan serve` and `npm run dev` concurrently
+- SQLite default database (`database/database.sqlite`, gitignored) with file-based session/cache/queue defaults — zero external services required
+- `resources/js/types/inertia.d.ts` with `PageProps` extension point and `*.vue` shim for TypeScript
+- Worked example for `resources/js/Components/icons.ts` showing the canonical `defineComponent` + `h()` pattern for extracted SVGs
+
+### Removed
+- Docker support (Dockerfile, Dockerfile.dev, docker-compose.yml, .dockerignore) — agents run the stack natively
+- Next.js scaffold (`next.config.ts`, `postcss.config.mjs`, `eslint.config.mjs`, `components.json`, the entire `src/` tree)
+- shadcn/ui, `@base-ui/react`, `class-variance-authority`, `lucide-react`, `tw-animate-css` — replaced by hand-written Vue SFCs and Tailwind utilities
+- ESLint — `npm run lint` removed; CI runs typecheck + build only
+- README demo video section (predates the Laravel/Vue rewrite)
 
 ## [0.3.1] - 2026-03-29
 

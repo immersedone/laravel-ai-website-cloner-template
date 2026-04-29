@@ -5,36 +5,43 @@
 description: Project conventions for AI Website Clone Template
 alwaysApply: true
 ---
-<!-- BEGIN:nextjs-agent-rules -->
-# This is NOT the Next.js you know
+<!-- BEGIN:laravel-vue-agent-rules -->
+# Heads up: read the docs before coding
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
-<!-- END:nextjs-agent-rules -->
+Laravel 13, Inertia 2, Vue 3.5, and Tailwind v4 all introduced breaking changes from earlier versions you may know. APIs, conventions, and file structure may differ from your training data. Read the relevant docs (`vendor/laravel/framework/`, `vendor/inertiajs/inertia-laravel/`, `node_modules/@inertiajs/vue3/`, `node_modules/tailwindcss/`) or the official sites before writing code. Heed deprecation notices.
+<!-- END:laravel-vue-agent-rules -->
 
 # Website Reverse-Engineer Template
 
 ## What This Is
-A reusable template for reverse-engineering any website into a clean, modern Next.js codebase using AI coding agents. The Next.js + shadcn/ui + Tailwind v4 base is pre-scaffolded — just run `/clone-website <url1> [<url2> ...]`.
+A reusable template for reverse-engineering any website into a clean, modern Laravel + Inertia + Vue codebase using AI coding agents. The Laravel 13 + Vue 3 (Inertia) + Tailwind v4 base is pre-scaffolded — just run `/clone-website <url1> [<url2> ...]`.
 
 ## Tech Stack
-- **Framework:** Next.js 16 (App Router, React 19, TypeScript strict)
-- **UI:** shadcn/ui (Radix primitives, Tailwind CSS v4, `cn()` utility)
-- **Icons:** Lucide React (default — will be replaced/supplemented by extracted SVGs)
-- **Styling:** Tailwind CSS v4 with oklch design tokens
-- **Deployment:** Vercel
+- **Backend:** Laravel 13 (PHP ^8.3)
+- **Bridge:** Inertia.js 2 (`inertiajs/inertia-laravel`, `@inertiajs/vue3`)
+- **Frontend:** Vue 3.5 with `<script setup lang="ts">` (Composition API), TypeScript strict
+- **Styling:** Tailwind CSS v4 with `@theme` design tokens (no `tailwind.config.js`; tokens live in `resources/css/app.css`)
+- **Build:** Vite 6 with `laravel-vite-plugin` and `@tailwindcss/vite`
+- **DB:** SQLite by default (file at `database/database.sqlite`)
 
 ## Commands
-- `npm run dev` — Start dev server
-- `npm run build` — Production build
-- `npm run lint` — ESLint check
-- `npm run typecheck` — TypeScript check
-- `npm run check` — Run lint + typecheck + build
+- `composer dev` — Start `php artisan serve` and `npm run dev` together (recommended)
+- `php artisan serve` — Laravel dev server (port 8000)
+- `npm run dev` — Vite HMR dev server
+- `npm run build` — Production Vite build (writes hashed assets to `public/build/`)
+- `npm run typecheck` — `vue-tsc --noEmit`
+- `npm run check` — Run typecheck + build
+- `php artisan migrate` — Apply migrations
+- `php artisan tinker` — REPL
 
 ## Code Style
 - TypeScript strict mode, no `any`
-- Named exports, PascalCase components, camelCase utils
-- Tailwind utility classes, no inline styles
-- 2-space indentation
+- Vue SFCs use `<script setup lang="ts">` (Composition API only)
+- PascalCase Vue components and filenames (`HeroSection.vue`); use them as `<HeroSection />` in templates
+- camelCase TypeScript utils and composables (`useScrollProgress.ts`)
+- PHP follows PSR-12; classes PascalCase, methods camelCase
+- Tailwind utility classes in templates, no inline `style="..."`
+- 2-space indent for JS/TS/Vue/CSS; PHP uses 4-space PSR-12
 - Responsive: mobile-first
 
 ## Design Principles
@@ -45,23 +52,44 @@ A reusable template for reverse-engineering any website into a clean, modern Nex
 
 ## Project Structure
 ```
-src/
-  app/              # Next.js routes
-  components/       # React components
-    ui/             # shadcn/ui primitives
-    icons.tsx       # Extracted SVG icons as React components
-  lib/
-    utils.ts        # cn() utility (shadcn)
-  types/            # TypeScript interfaces
-  hooks/            # Custom React hooks
+app/
+  Http/Middleware/
+    HandleInertiaRequests.php  # shared props + root view
+  Providers/AppServiceProvider.php
+bootstrap/
+  app.php                      # app builder (registers middleware)
+  providers.php                # provider list
+  cache/                       # runtime — gitignored except .gitkeep
+config/                        # Laravel configs (publish on demand)
+database/
+  database.sqlite              # gitignored — `touch` to create
+  migrations/
+routes/
+  web.php                      # Inertia routes
+  console.php
 public/
-  images/           # Downloaded images from target site
-  videos/           # Downloaded videos from target site
-  seo/              # Favicons, OG images, webmanifest
+  index.php                    # front controller
+  build/                       # Vite build output — gitignored
+  images/                      # downloaded images from target
+  videos/                      # downloaded videos from target
+  seo/                         # favicons, OG images, webmanifest
+resources/
+  css/app.css                  # Tailwind v4 entry + @theme tokens
+  js/
+    app.ts                     # Inertia client entry
+    Pages/                     # one .vue per Inertia page (Home.vue, About.vue, ...)
+    Components/                # reusable Vue SFCs (PascalCase filenames)
+      icons.ts                 # extracted SVGs as named Vue components
+    Layouts/                   # shared Vue layouts
+    composables/               # Vue composables (useX.ts)
+    types/                     # shared TS interfaces + .d.ts shims
+  views/
+    app.blade.php              # Inertia root template (head, fonts, @inertia)
+storage/                       # runtime — gitignored except .gitkeep dirs
 docs/
-  research/         # Inspection output (design tokens, components, layout)
-  design-references/ # Screenshots and visual references
-scripts/            # Asset download scripts
+  research/                    # inspection output (design tokens, component specs)
+  design-references/           # screenshots and visual references
+scripts/                       # asset download scripts
 ```
 
 ## MOST IMPORTANT NOTES

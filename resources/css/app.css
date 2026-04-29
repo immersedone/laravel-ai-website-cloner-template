@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+@source "../views";
+@source "../js";
+
+/*
+ * Design tokens — populated by /clone-website during the foundation phase.
+ *
+ * Tailwind v4 auto-generates utilities from any custom property declared
+ * inside an @theme block: e.g. `--color-primary` becomes `bg-primary`,
+ * `text-primary`, `border-primary`. Replace the placeholders below with
+ * the target site's actual extracted values.
+ *
+ * For dark mode, override the same custom properties under a `.dark`
+ * scope (or use `@variant dark { ... }`).
+ */
+@theme {
+    --color-background: oklch(1 0 0);
+    --color-foreground: oklch(0.145 0 0);
+    --color-muted: oklch(0.97 0 0);
+    --color-muted-foreground: oklch(0.556 0 0);
+    --color-primary: oklch(0.205 0 0);
+    --color-primary-foreground: oklch(0.985 0 0);
+
+    --font-sans: ui-sans-serif, system-ui, sans-serif;
+    --font-mono: ui-monospace, monospace;
+}
+
+@layer base {
+    body {
+        background-color: var(--color-background);
+        color: var(--color-foreground);
+        font-family: var(--font-sans);
+    }
+}

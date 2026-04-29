@@ -7,9 +7,9 @@ user-invocable: true
 
 # Clone Website
 
-You are about to reverse-engineer and rebuild **$ARGUMENTS** as pixel-perfect clones.
+You are about to reverse-engineer and rebuild **$ARGUMENTS** as pixel-perfect clones into a Laravel 13 + Inertia + Vue 3 codebase.
 
-When multiple URLs are provided, process them independently and in parallel where possible, while keeping each site's extraction artifacts isolated in dedicated folders (for example, `docs/research/<hostname>/`).
+When multiple URLs are provided, process them independently and in parallel where possible, while keeping each site's extraction artifacts isolated in dedicated folders (for example, `docs/research/<hostname>/`). Each URL becomes its own Inertia page (`resources/js/Pages/<Name>.vue`) with a matching route in `routes/web.php`.
 
 This is not a two-phase process (inspect then build). You are a **foreman walking the job site** — as you inspect each section of the page, you write a detailed specification to a file, then hand that file to a specialist builder agent with everything they need. Extraction and construction happen in parallel, but extraction is meticulous and produces auditable artifacts.
 
@@ -28,7 +28,7 @@ If the user provides additional instructions (specific fidelity level, customiza
 
 1. **Browser automation is required.** Check for available browser MCP tools (Chrome MCP, Playwright MCP, Browserbase MCP, Puppeteer MCP, etc.). Use whichever is available — if multiple exist, prefer Chrome MCP. If none are detected, ask the user which browser tool they have and how to connect it. This skill cannot work without browser automation.
 2. Parse `$ARGUMENTS` as one or more URLs. Normalize and validate each URL; if any are invalid, ask the user to correct them before proceeding. For each valid URL, verify it is accessible via your browser MCP tool.
-3. Verify the base project builds: `npm run build`. The Next.js + shadcn/ui + Tailwind v4 scaffold should already be in place. If not, tell the user to set it up first.
+3. Verify the base project builds: `npm run build` (Vite) and `npm run typecheck` (`vue-tsc --noEmit`). The Laravel + Inertia + Vue 3 + Tailwind v4 scaffold should already be in place. If the project is freshly cloned, run `composer install`, `npm install`, `cp .env.example .env`, `php artisan key:generate`, and `touch database/database.sqlite` first.
 4. Create the output directories if they don't exist: `docs/research/`, `docs/research/components/`, `docs/design-references/`, `scripts/`. For multiple clones, also prepare per-site folders like `docs/research/<hostname>/` and `docs/design-references/<hostname>/`.
 5. When working with multiple sites in one command, optionally confirm whether to run them in parallel (recommended, if resources allow) or sequentially to avoid overload.
 
@@ -50,13 +50,13 @@ Look at each section and judge its complexity. A simple banner with a heading an
 
 ### 3. Real Content, Real Assets
 
-Extract the actual text, images, videos, and SVGs from the live site. This is a clone, not a mockup. Use `element.textContent`, download every `<img>` and `<video>`, extract inline `<svg>` elements as React components. The only time you generate content is when something is clearly server-generated and unique per session.
+Extract the actual text, images, videos, and SVGs from the live site. This is a clone, not a mockup. Use `element.textContent`, download every `<img>` and `<video>`, extract inline `<svg>` elements as Vue components. The only time you generate content is when something is clearly server-generated and unique per session.
 
 **Layered assets matter.** A section that looks like one image is often multiple layers — a background watercolor/gradient, a foreground UI mockup PNG, an overlay icon. Inspect each container's full DOM tree and enumerate ALL `<img>` elements and background images within it, including absolutely-positioned overlays. Missing an overlay image makes the clone look empty even if the background is correct.
 
 ### 4. Foundation First
 
-Nothing can be built until the foundation exists: global CSS with the target site's design tokens (colors, fonts, spacing), TypeScript types for the content structures, and global assets (fonts, favicons). This is sequential and non-negotiable. Everything after this can be parallel.
+Nothing can be built until the foundation exists: global CSS with the target site's design tokens (colors, fonts, spacing) under Tailwind v4's `@theme` block, TypeScript types for the content structures, and global assets (fonts, favicons). This is sequential and non-negotiable. Everything after this can be parallel.
 
 ### 5. Extract How It Looks AND How It Behaves
 
@@ -115,7 +115,7 @@ The spec file is not optional. It is not a nice-to-have. If you dispatch a build
 
 ### 9. Build Must Always Compile
 
-Every builder agent must verify `npx tsc --noEmit` passes before finishing. After merging worktrees, you verify `npm run build` passes. A broken build is never acceptable, even temporarily.
+Every builder agent must verify `npx vue-tsc --noEmit` passes before finishing. After merging worktrees, you verify `npm run build` (Vite) AND `npm run typecheck` pass. A broken build is never acceptable, even temporarily.
 
 ## Phase 1: Reconnaissance
 
@@ -129,13 +129,13 @@ Navigate to the target URL with browser MCP.
 ### Global Extraction
 Extract these from the page before doing anything else:
 
-**Fonts** — Inspect `<link>` tags for Google Fonts or self-hosted fonts. Check computed `font-family` on key elements (headings, body, code, labels). Document every family, weight, and style actually used. Configure them in `src/app/layout.tsx` using `next/font/google` or `next/font/local`.
+**Fonts** — Inspect `<link>` tags for Google Fonts or self-hosted fonts. Check computed `font-family` on key elements (headings, body, code, labels). Document every family, weight, and style actually used. Configure them by adding `<link rel="preconnect" ...>` and `<link href="https://fonts.googleapis.com/...">` tags to `resources/views/app.blade.php` (or `@font-face` rules in `resources/css/app.css` for self-hosted fonts), then declare matching `--font-*` custom properties under the `@theme` block in `app.css` so Tailwind generates `font-sans`, `font-display`, etc., utilities automatically.
 
-**Colors** — Extract the site's color palette from computed styles across the page. Update `src/app/globals.css` with the target's actual colors in the `:root` and `.dark` CSS variable blocks. Map them to shadcn's token names (background, foreground, primary, muted, etc.) where they fit. Add custom properties for colors that don't map to shadcn tokens.
+**Colors & design tokens** — Extract the site's color palette and spacing/radius/shadow scales from computed styles across the page. Update the `@theme { ... }` block in `resources/css/app.css` with the target's actual values. Tailwind v4 auto-generates utilities from any `@theme` custom property: declare `--color-primary: #0070f3;` and you get `bg-primary`, `text-primary`, `border-primary` for free; declare `--spacing-section: 6rem` and you get `py-section`, `px-section`, etc. For dark-mode variants, override the same `--*` properties under a `.dark` selector or a `@variant dark { ... }` rule. **Do not create a `tailwind.config.js`** — Tailwind v4 has no JS config; everything lives in CSS.
 
-**Favicons & Meta** — Download favicons, apple-touch-icons, OG images, webmanifest to `public/seo/`. Update `layout.tsx` metadata.
+**Favicons & Meta** — Download favicons, apple-touch-icons, OG images, webmanifest to `public/seo/`. Reference them via `<link>` and `<meta>` tags in the `<head>` of `resources/views/app.blade.php`.
 
-**Global UI patterns** — Identify any site-wide CSS or JS: custom scrollbar hiding, scroll-snap on the page container, global keyframe animations, backdrop filters, gradients used as overlays, **smooth scroll libraries** (Lenis, Locomotive Scroll — check for `.lenis`, `.locomotive-scroll`, or custom scroll container classes). Add these to `globals.css` and note any libraries that need to be installed.
+**Global UI patterns** — Identify any site-wide CSS or JS: custom scrollbar hiding, scroll-snap on the page container, global keyframe animations, backdrop filters, gradients used as overlays, **smooth scroll libraries** (Lenis, Locomotive Scroll — check for `.lenis`, `.locomotive-scroll`, or custom scroll container classes). Add CSS to `app.css` (under `@layer base` or as keyframes) and note any libraries that need to be installed via `npm install`.
 
 ### Mandatory Interaction Sweep
 
@@ -179,12 +179,55 @@ Save this as `docs/research/PAGE_TOPOLOGY.md` — it becomes your assembly bluep
 
 This is sequential. Do it yourself (not delegated to an agent) since it touches many files:
 
-1. **Update fonts** in `layout.tsx` to match the target site's actual fonts
-2. **Update globals.css** with the target's color tokens, spacing values, keyframe animations, utility classes, and any **global scroll behaviors** (Lenis, smooth scroll CSS, scroll-snap on body)
-3. **Create TypeScript interfaces** in `src/types/` for the content structures you've observed
-4. **Extract SVG icons** — find all inline `<svg>` elements on the page, deduplicate them, and save as named React components in `src/components/icons.tsx`. Name them by visual function (e.g., `SearchIcon`, `ArrowRightIcon`, `LogoIcon`).
-5. **Download global assets** — write and run a Node.js script (`scripts/download-assets.mjs`) that downloads all images, videos, and other binary assets from the page to `public/`. Preserve meaningful directory structure.
-6. Verify: `npm run build` passes
+1. **Update fonts** — add the target's `<link>` tags to the `<head>` of `resources/views/app.blade.php` (or `@font-face` declarations in `resources/css/app.css`). Declare matching `--font-sans`, `--font-display`, etc. under `@theme` in `app.css`.
+2. **Update `resources/css/app.css`** with the target's color tokens, spacing values, keyframe animations, utility classes, and any **global scroll behaviors** (Lenis, smooth scroll CSS, scroll-snap on body). All design tokens go inside the `@theme { ... }` block as custom properties so Tailwind auto-generates utilities.
+3. **Create TypeScript interfaces** in `resources/js/types/` for the content structures you've observed.
+4. **Extract SVG icons** — find all inline `<svg>` elements on the page, deduplicate them, and save as named Vue components in `resources/js/Components/icons.ts`. Name them by visual function (e.g., `SearchIcon`, `ArrowRightIcon`, `LogoIcon`). Each icon is a tiny `defineComponent` using `h()` to construct the SVG tree — see the worked example below.
+
+   **Worked example for `icons.ts` (copy this pattern):**
+   ```ts
+   import { defineComponent, h } from 'vue';
+
+   export const SearchIcon = defineComponent({
+       name: 'SearchIcon',
+       setup() {
+           return () =>
+               h(
+                   'svg',
+                   {
+                       viewBox: '0 0 24 24',
+                       fill: 'none',
+                       stroke: 'currentColor',
+                       'stroke-width': '2',
+                       'stroke-linecap': 'round',
+                       'stroke-linejoin': 'round',
+                       width: '1em',
+                       height: '1em',
+                   },
+                   [
+                       h('circle', { cx: 11, cy: 11, r: 8 }),
+                       h('path', { d: 'm21 21-4.3-4.3' }),
+                   ],
+               );
+       },
+   });
+
+   export const ArrowRightIcon = defineComponent({
+       name: 'ArrowRightIcon',
+       setup() {
+           return () =>
+               h(
+                   'svg',
+                   { viewBox: '0 0 24 24', fill: 'currentColor', width: '1em', height: '1em' },
+                   [h('path', { d: 'M5 12h14m-6-6 6 6-6 6' })],
+               );
+       },
+   });
+   ```
+   Use kebab-case for SVG attributes that contain dashes (`'stroke-width'`, `'stroke-linecap'`). Use `currentColor` for `stroke`/`fill` so the icon inherits text color via Tailwind classes.
+
+5. **Download global assets** — write and run a Node.js script (`scripts/download-assets.mjs`) that downloads all images, videos, and other binary assets from the page to `public/`. Preserve meaningful directory structure (`public/images/`, `public/videos/`, `public/seo/`).
+6. Verify: `npm run build` and `npm run typecheck` pass.
 
 ### Asset Discovery Script Pattern
 
@@ -295,7 +338,7 @@ Record the diff explicitly: "Property X changes from VALUE_A to VALUE_B, trigger
 
 4. **Extract real content** — all text, alt attributes, aria labels, placeholder text. Use `element.textContent` for each text node. For tabbed/stateful content, **click each tab and extract content per state**.
 
-5. **Identify assets** this section uses — which downloaded images/videos from `public/`, which icon components from `icons.tsx`. Check for **layered images** (multiple `<img>` or background-images stacked in the same container).
+5. **Identify assets** this section uses — which downloaded images/videos from `public/`, which icon components from `icons.ts`. Check for **layered images** (multiple `<img>` or background-images stacked in the same container).
 
 6. **Assess complexity** — how many distinct sub-components does this section contain? A distinct sub-component is an element with its own unique styling, structure, and behavior (e.g., a card, a nav item, a search panel).
 
@@ -311,7 +354,7 @@ For each section (or sub-component, if you're breaking it up), create a spec fil
 # <ComponentName> Specification
 
 ## Overview
-- **Target file:** `src/components/<ComponentName>.tsx`
+- **Target file:** `resources/js/Components/<ComponentName>.vue`
 - **Screenshot:** `docs/design-references/<screenshot-name>.png`
 - **Interaction model:** <static | click-driven | scroll-driven | time-driven>
 
@@ -341,7 +384,7 @@ For each section (or sub-component, if you're breaking it up), create a spec fil
 - **State A (before):** maxWidth: 100vw, boxShadow: none, borderRadius: 0
 - **State B (after):** maxWidth: 1200px, boxShadow: 0 4px 20px rgba(0,0,0,0.1), borderRadius: 16px
 - **Transition:** transition: all 0.3s ease
-- **Implementation approach:** <CSS transition + scroll listener | IntersectionObserver | CSS animation-timeline | etc.>
+- **Implementation approach:** <CSS transition + scroll listener via composable | IntersectionObserver | CSS animation-timeline | etc.>
 
 ### Hover states
 - **<Element>:** <property>: <before> → <after>, transition: <value>
@@ -360,7 +403,7 @@ For each section (or sub-component, if you're breaking it up), create a spec fil
 ## Assets
 - Background image: `public/images/<file>.webp`
 - Overlay image: `public/images/<file>.png`
-- Icons used: <ArrowIcon>, <SearchIcon> from icons.tsx
+- Icons used: `SearchIcon`, `ArrowRightIcon` from `@/Components/icons`
 
 ## Text Content (verbatim)
 <All text content, copy-pasted from the live site>
@@ -385,9 +428,10 @@ Based on complexity, dispatch builder agent(s) in worktree(s):
 **What every builder agent receives:**
 - The full contents of its component spec file (inline in the prompt — don't say "go read the spec file")
 - Path to the section screenshot in `docs/design-references/`
-- Which shared components to import (`icons.tsx`, `cn()`, shadcn primitives)
-- The target file path (e.g., `src/components/HeroSection.tsx`)
-- Instruction to verify with `npx tsc --noEmit` before finishing
+- Which shared assets to import (icons from `@/Components/icons`, layouts from `@/Layouts/...`, composables from `@/composables/...`)
+- The target file path (e.g., `resources/js/Components/HeroSection.vue`)
+- Instruction to use `<script setup lang="ts">` + `defineProps<{ ... }>()` for the component shell
+- Instruction to verify with `npx vue-tsc --noEmit` before finishing
 - For responsive behavior: the specific breakpoint values and what changes
 
 **Don't wait.** As soon as you've dispatched the builder(s) for one section, move to extracting the next section. Builders work in parallel in their worktrees while you continue extraction.
@@ -397,26 +441,27 @@ Based on complexity, dispatch builder agent(s) in worktree(s):
 As builder agents complete their work:
 - Merge their worktree branches into main
 - You have full context on what each agent built, so resolve any conflicts intelligently
-- After each merge, verify the build still passes: `npm run build`
+- After each merge, verify the build still passes: `npm run build` and `npm run typecheck`
 - If a merge introduces type errors, fix them immediately
 
 The extract → spec → dispatch → merge cycle continues until all sections are built.
 
 ## Phase 4: Page Assembly
 
-After all sections are built and merged, wire everything together in `src/app/page.tsx`:
+After all sections are built and merged, wire everything together in `resources/js/Pages/Home.vue` (and any additional `Pages/<Name>.vue` files for multi-URL clones):
 
 - Import all section components
 - Implement the page-level layout from your topology doc (scroll containers, column structures, sticky positioning, z-index layering)
 - Connect real content to component props
-- Implement page-level behaviors: scroll snap, scroll-driven animations, dark-to-light transitions, intersection observers, smooth scroll (Lenis etc.)
-- Verify: `npm run build` passes clean
+- Implement page-level behaviors: scroll snap, scroll-driven animations, dark-to-light transitions, intersection observers, smooth scroll (Lenis etc.) — typically wired via Vue composables in `resources/js/composables/`
+- For multi-URL clones, ensure `routes/web.php` has a `Route::get(...)` entry for each page that calls `Inertia::render('<PageName>')`
+- Verify: `npm run build` and `npm run typecheck` pass clean
 
 ## Phase 5: Visual QA Diff
 
 After assembly, do NOT declare the clone complete. Take side-by-side comparison screenshots:
 
-1. Open the original site and your clone side-by-side (or take screenshots at the same viewport widths)
+1. Open the original site and your clone side-by-side (or take screenshots at the same viewport widths). Run `composer dev` to start the local server (Laravel + Vite) and visit `http://localhost:8000`.
 2. Compare section by section, top to bottom, at desktop (1440px)
 3. Compare again at mobile (390px)
 4. For each discrepancy found:
@@ -460,14 +505,17 @@ These are lessons from previous failed clones — each one cost hours of rework:
 - **Don't skip responsive extraction.** If you only inspect at desktop width, the clone will break at tablet and mobile. Test at 1440, 768, and 390 during extraction.
 - **Don't forget smooth scroll libraries.** Check for Lenis (`.lenis` class), Locomotive Scroll, or similar. Default browser scrolling feels noticeably different and the user will spot it immediately.
 - **Don't dispatch builders without a spec file.** The spec file forces exhaustive extraction and creates an auditable artifact. Skipping it means the builder gets whatever you can fit in a prompt from memory.
+- **Don't create a `tailwind.config.js`.** Tailwind v4 has no JS config; design tokens live in the `@theme { ... }` block of `resources/css/app.css`. Adding a JS config will silently override Vite's Tailwind plugin and break utilities.
+- **Don't write Options-API Vue components.** Use `<script setup lang="ts">` only. Mixing styles makes the codebase inconsistent and harder for builder agents to follow.
 
 ## Completion
 
 When done, report:
 - Total sections built
-- Total components created
+- Total components created (under `resources/js/Components/`)
 - Total spec files written (should match components)
 - Total assets downloaded (images, videos, SVGs, fonts)
-- Build status (`npm run build` result)
+- Inertia pages created (under `resources/js/Pages/`) and corresponding routes added to `routes/web.php`
+- Build status (`npm run build` and `npm run typecheck` results)
 - Visual QA results (any remaining discrepancies)
 - Any known gaps or limitations
