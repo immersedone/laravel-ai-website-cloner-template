@@ -1,6 +1,6 @@
 # AI Website Cloner Template
 
-<a href="https://github.com/JCodesMore/ai-website-cloner-template/blob/master/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License" /></a> <a href="https://github.com/JCodesMore/ai-website-cloner-template/stargazers"><img src="https://img.shields.io/github/stars/JCodesMore/ai-website-cloner-template?style=flat" alt="Stars" /></a> <a href="https://discord.gg/hrTSX5yTpB"><img src="https://img.shields.io/discord/1400896964597383279?label=discord" alt="Discord" /></a>
+<a href="https://github.com/immersedone/laravel-ai-website-cloner-template/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License" /></a>
 
 A reusable template for reverse-engineering any website into a clean, modern Laravel + Inertia + Vue codebase using AI coding agents.
 
@@ -13,7 +13,7 @@ Point it at a URL, run `/clone-website`, and your AI agent will inspect the site
 1. **Clone this repository**
 
    ```bash
-   git clone https://github.com/JCodesMore/ai-website-cloner-template.git my-clone
+   git clone https://github.com/immersedone/laravel-ai-website-cloner-template.git my-clone
    cd my-clone
    ```
 
@@ -167,10 +167,10 @@ Two source-of-truth files power all platform support. Edit the source, then run 
 
 Each script regenerates the platform-specific copies automatically. Agents that read the source files natively need no regeneration.
 
-## Star History
+## Credits
 
-[![Star History Chart](https://api.star-history.com/svg?repos=JCodesMore/ai-website-cloner-template&type=Date)](https://star-history.com/#JCodesMore/ai-website-cloner-template&Date)
+This fork is based on [JCodesMore/ai-website-cloner-template](https://github.com/JCodesMore/ai-website-cloner-template), converted from Next.js + React + shadcn/ui to Laravel 13 + Inertia + Vue 3 + TypeScript + Tailwind v4.
 
 ## License
 
-MIT
+MIT — see [LICENSE](LICENSE). Original work © 2025 JCodesMore; modifications © 2026 immersedone.
