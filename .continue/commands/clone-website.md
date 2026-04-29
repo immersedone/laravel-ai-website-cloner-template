@@ -30,7 +30,7 @@ If the user provides additional instructions (specific fidelity level, customiza
 
 1. **Browser automation is required.** Check for available browser MCP tools (Chrome MCP, Playwright MCP, Browserbase MCP, Puppeteer MCP, etc.). Use whichever is available — if multiple exist, prefer Chrome MCP. If none are detected, ask the user which browser tool they have and how to connect it. This skill cannot work without browser automation.
 2. Parse `$ARGUMENTS` as one or more URLs. Normalize and validate each URL; if any are invalid, ask the user to correct them before proceeding. For each valid URL, verify it is accessible via your browser MCP tool.
-3. Verify the base project builds: `npm run build` (Vite) and `npm run typecheck` (`vue-tsc --noEmit`). The Laravel + Inertia + Vue 3 + Tailwind v4 scaffold should already be in place. If the project is freshly cloned, run `composer install`, `npm install`, `cp .env.example .env`, `php artisan key:generate`, and `touch database/database.sqlite` first.
+3. Verify the base project builds: `pnpm build` (Vite) and `pnpm typecheck` (`vue-tsc --noEmit`). The Laravel + Inertia + Vue 3 + Tailwind v4 scaffold should already be in place. If the project is freshly cloned, run `composer install`, `pnpm install`, `cp .env.example .env`, `php artisan key:generate`, and `touch database/database.sqlite` first.
 4. Create the output directories if they don't exist: `docs/research/`, `docs/research/components/`, `docs/design-references/`, `scripts/`. For multiple clones, also prepare per-site folders like `docs/research/<hostname>/` and `docs/design-references/<hostname>/`.
 5. When working with multiple sites in one command, optionally confirm whether to run them in parallel (recommended, if resources allow) or sequentially to avoid overload.
 
@@ -117,7 +117,7 @@ The spec file is not optional. It is not a nice-to-have. If you dispatch a build
 
 ### 9. Build Must Always Compile
 
-Every builder agent must verify `npx vue-tsc --noEmit` passes before finishing. After merging worktrees, you verify `npm run build` (Vite) AND `npm run typecheck` pass. A broken build is never acceptable, even temporarily.
+Every builder agent must verify `pnpm exec vue-tsc --noEmit` passes before finishing. After merging worktrees, you verify `pnpm build` (Vite) AND `pnpm typecheck` pass. A broken build is never acceptable, even temporarily.
 
 ## Phase 1: Reconnaissance
 
@@ -137,7 +137,7 @@ Extract these from the page before doing anything else:
 
 **Favicons & Meta** — Download favicons, apple-touch-icons, OG images, webmanifest to `public/seo/`. Reference them via `<link>` and `<meta>` tags in the `<head>` of `resources/views/app.blade.php`.
 
-**Global UI patterns** — Identify any site-wide CSS or JS: custom scrollbar hiding, scroll-snap on the page container, global keyframe animations, backdrop filters, gradients used as overlays, **smooth scroll libraries** (Lenis, Locomotive Scroll — check for `.lenis`, `.locomotive-scroll`, or custom scroll container classes). Add CSS to `app.css` (under `@layer base` or as keyframes) and note any libraries that need to be installed via `npm install`.
+**Global UI patterns** — Identify any site-wide CSS or JS: custom scrollbar hiding, scroll-snap on the page container, global keyframe animations, backdrop filters, gradients used as overlays, **smooth scroll libraries** (Lenis, Locomotive Scroll — check for `.lenis`, `.locomotive-scroll`, or custom scroll container classes). Add CSS to `app.css` (under `@layer base` or as keyframes) and note any libraries that need to be installed via `pnpm install`.
 
 ### Mandatory Interaction Sweep
 
@@ -229,7 +229,7 @@ This is sequential. Do it yourself (not delegated to an agent) since it touches 
    Use kebab-case for SVG attributes that contain dashes (`'stroke-width'`, `'stroke-linecap'`). Use `currentColor` for `stroke`/`fill` so the icon inherits text color via Tailwind classes.
 
 5. **Download global assets** — write and run a Node.js script (`scripts/download-assets.mjs`) that downloads all images, videos, and other binary assets from the page to `public/`. Preserve meaningful directory structure (`public/images/`, `public/videos/`, `public/seo/`).
-6. Verify: `npm run build` and `npm run typecheck` pass.
+6. Verify: `pnpm build` and `pnpm typecheck` pass.
 
 ### Asset Discovery Script Pattern
 
@@ -433,7 +433,7 @@ Based on complexity, dispatch builder agent(s) in worktree(s):
 - Which shared assets to import (icons from `@/Components/icons`, layouts from `@/Layouts/...`, composables from `@/composables/...`)
 - The target file path (e.g., `resources/js/Components/HeroSection.vue`)
 - Instruction to use `<script setup lang="ts">` + `defineProps<{ ... }>()` for the component shell
-- Instruction to verify with `npx vue-tsc --noEmit` before finishing
+- Instruction to verify with `pnpm exec vue-tsc --noEmit` before finishing
 - For responsive behavior: the specific breakpoint values and what changes
 
 **Don't wait.** As soon as you've dispatched the builder(s) for one section, move to extracting the next section. Builders work in parallel in their worktrees while you continue extraction.
@@ -443,7 +443,7 @@ Based on complexity, dispatch builder agent(s) in worktree(s):
 As builder agents complete their work:
 - Merge their worktree branches into main
 - You have full context on what each agent built, so resolve any conflicts intelligently
-- After each merge, verify the build still passes: `npm run build` and `npm run typecheck`
+- After each merge, verify the build still passes: `pnpm build` and `pnpm typecheck`
 - If a merge introduces type errors, fix them immediately
 
 The extract → spec → dispatch → merge cycle continues until all sections are built.
@@ -457,7 +457,7 @@ After all sections are built and merged, wire everything together in `resources/
 - Connect real content to component props
 - Implement page-level behaviors: scroll snap, scroll-driven animations, dark-to-light transitions, intersection observers, smooth scroll (Lenis etc.) — typically wired via Vue composables in `resources/js/composables/`
 - For multi-URL clones, ensure `routes/web.php` has a `Route::get(...)` entry for each page that calls `Inertia::render('<PageName>')`
-- Verify: `npm run build` and `npm run typecheck` pass clean
+- Verify: `pnpm build` and `pnpm typecheck` pass clean
 
 ## Phase 5: Visual QA Diff
 
@@ -518,6 +518,6 @@ When done, report:
 - Total spec files written (should match components)
 - Total assets downloaded (images, videos, SVGs, fonts)
 - Inertia pages created (under `resources/js/Pages/`) and corresponding routes added to `routes/web.php`
-- Build status (`npm run build` and `npm run typecheck` results)
+- Build status (`pnpm build` and `pnpm typecheck` results)
 - Visual QA results (any remaining discrepancies)
 - Any known gaps or limitations

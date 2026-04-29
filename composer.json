@@ -1,6 +1,6 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "jcodesmore/ai-website-cloner-template",
+    "name": "immersedone/laravel-ai-website-cloner-template",
     "type": "project",
     "description": "Clone any website into a clean, modern Laravel + Inertia + Vue codebase using AI coding agents",
     "keywords": ["claude-code", "website-clone", "reverse-engineering", "laravel", "inertia", "vue", "ai", "template", "tailwindcss"],
@@ -45,7 +45,7 @@
         ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",
-            "npx --yes concurrently -c \"#93c5fd,#fb7185\" \"php artisan serve\" \"npm run dev\" --names=server,vite --kill-others"
+            "pnpm exec concurrently -c \"#93c5fd,#fb7185\" \"php artisan serve\" \"pnpm dev\" --names=server,vite --kill-others"
         ],
         "test": "@php artisan test"
     },

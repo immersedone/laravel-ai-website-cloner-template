@@ -21,7 +21,7 @@ Point it at a URL, run `/clone-website`, and your AI agent will inspect the site
 
    ```bash
    composer install
-   npm install
+   pnpm install
    cp .env.example .env
    php artisan key:generate
    touch database/database.sqlite
@@ -67,6 +67,7 @@ Point it at a URL, run `/clone-website`, and your AI agent will inspect the site
 - [PHP](https://www.php.net/) 8.3+
 - [Composer](https://getcomposer.org/) 2.x
 - [Node.js](https://nodejs.org/) 24+
+- [pnpm](https://pnpm.io/) 10.x (`npm i -g pnpm`)
 - An AI coding agent (see [Supported Platforms](#supported-platforms))
 
 ## Tech Stack
@@ -146,12 +147,12 @@ GEMINI.md                      # Gemini CLI config (imports AGENTS.md)
 ## Commands
 
 ```bash
-composer dev      # Start `php artisan serve` and `npm run dev` together
+composer dev      # Start `php artisan serve` and `pnpm dev` together
 php artisan serve # Laravel dev server only (http://localhost:8000)
-npm run dev       # Vite HMR dev server only
-npm run build     # Production Vite build (writes to public/build/)
-npm run typecheck # vue-tsc --noEmit
-npm run check     # typecheck + build
+pnpm dev          # Vite HMR dev server only
+pnpm build        # Production Vite build (writes to public/build/)
+pnpm typecheck    # vue-tsc --noEmit
+pnpm check        # typecheck + build
 php artisan migrate
 php artisan tinker
 ```

@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Build pipeline moved from `next build` to Vite 6 (`vite build` + `vue-tsc --noEmit`)
 - Project structure flattened into Laravel conventions: `app/`, `bootstrap/`, `routes/`, `resources/`, `public/`, `storage/`
 - Raised the project Node.js baseline to 24 across local development, CI, and contributor-facing documentation
+- Switched the JS package manager from npm to **pnpm** (10.x); pinned via `packageManager` in `package.json`. Lockfile is `pnpm-lock.yaml`. Documentation, CI, and the `composer dev` script all use `pnpm`/`pnpm exec`.
 
 ### Added
 - `composer.json` with Laravel 13 + `inertiajs/inertia-laravel` + Tinker, plus dev tooling (Pint, PHPUnit, Mockery, Collision)
@@ -90,7 +91,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - MIT license
 - README with badges, demo section, quick start, and star history
 
-[Unreleased]: https://github.com/JCodesMore/ai-website-cloner-template/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/immersedone/laravel-ai-website-cloner-template/commits/main
 [0.3.1]: https://github.com/JCodesMore/ai-website-cloner-template/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/JCodesMore/ai-website-cloner-template/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/JCodesMore/ai-website-cloner-template/compare/v0.1.1...v0.2.0

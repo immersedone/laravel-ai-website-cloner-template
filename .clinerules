@@ -21,14 +21,16 @@ A reusable template for reverse-engineering any website into a clean, modern Lar
 - **DB:** SQLite by default (file at `database/database.sqlite`)
 
 ## Commands
-- `composer dev` — Start `php artisan serve` and `npm run dev` together (recommended)
+- `composer dev` — Start `php artisan serve` and `pnpm dev` together (recommended)
 - `php artisan serve` — Laravel dev server (port 8000)
-- `npm run dev` — Vite HMR dev server
-- `npm run build` — Production Vite build (writes hashed assets to `public/build/`)
-- `npm run typecheck` — `vue-tsc --noEmit`
-- `npm run check` — Run typecheck + build
+- `pnpm dev` — Vite HMR dev server
+- `pnpm build` — Production Vite build (writes hashed assets to `public/build/`)
+- `pnpm typecheck` — `vue-tsc --noEmit`
+- `pnpm check` — Run typecheck + build
 - `php artisan migrate` — Apply migrations
 - `php artisan tinker` — REPL
+
+> The JS package manager is **pnpm** (pinned via `packageManager` in `package.json`). Do not use `npm` or `yarn` — pnpm's lockfile and `node_modules` layout differ. If you need pnpm, install with `npm i -g pnpm` or follow [pnpm.io/installation](https://pnpm.io/installation).
 
 ## Code Style
 - TypeScript strict mode, no `any`

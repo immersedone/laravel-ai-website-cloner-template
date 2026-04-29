@@ -1,19 +1,20 @@
 {
-  "name": "ai-website-clone-template",
+  "name": "laravel-ai-website-cloner-template",
   "version": "0.3.1",
   "private": true,
   "type": "module",
   "description": "Clone any website into a clean, modern Laravel + Inertia + Vue codebase using AI coding agents",
-  "author": "JCodesMore",
+  "author": "immersedone",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/JCodesMore/ai-website-cloner-template.git"
+    "url": "https://github.com/immersedone/laravel-ai-website-cloner-template.git"
   },
-  "homepage": "https://github.com/JCodesMore/ai-website-cloner-template",
+  "homepage": "https://github.com/immersedone/laravel-ai-website-cloner-template",
   "bugs": {
-    "url": "https://github.com/JCodesMore/ai-website-cloner-template/issues"
+    "url": "https://github.com/immersedone/laravel-ai-website-cloner-template/issues"
   },
+  "packageManager": "pnpm@10.33.0",
   "keywords": [
     "claude-code",
     "website-clone",
@@ -32,7 +33,7 @@
     "dev": "vite",
     "build": "vite build",
     "typecheck": "vue-tsc --noEmit",
-    "check": "npm run typecheck && npm run build"
+    "check": "pnpm typecheck && pnpm build"
   },
   "devDependencies": {
     "@inertiajs/vue3": "^2.0.0",
@@ -46,5 +47,8 @@
     "vite": "^6.0.0",
     "vue": "^3.5.0",
     "vue-tsc": "^2.1.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": ["esbuild"]
   }
 }
